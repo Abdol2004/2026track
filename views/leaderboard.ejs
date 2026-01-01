@@ -1,0 +1,76 @@
+<%- include('partials/header') %>
+
+<div class="page-header">
+  <h2><i class="fas fa-trophy"></i> Leaderboard</h2>
+</div>
+
+<!-- Current User Rank -->
+<div class="stats-card gradient-gold">
+  <div class="user-rank-display">
+    <div class="rank-badge">
+      <div class="rank-number">#<%= userRank %></div>
+      <div class="rank-label">Your Rank</div>
+    </div>
+    <div class="user-rank-stats">
+      <div class="rank-stat">
+        <div class="rank-stat-value"><%= currentUser.xp %></div>
+        <div class="rank-stat-label">XP</div>
+      </div>
+      <div class="rank-stat">
+        <div class="rank-stat-value">Lv <%= currentUser.level %></div>
+        <div class="rank-stat-label">Level</div>
+      </div>
+      <div class="rank-stat">
+        <div class="rank-stat-value"><%= currentUser.publishedPosts %></div>
+        <div class="rank-stat-label">Posts</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Leaderboard List -->
+<div class="card">
+  <div class="leaderboard-list">
+    <% leaderboard.forEach((player, index) => { %>
+      <div class="leaderboard-item-full <%= player._id.toString() === currentUser._id.toString() ? 'current-user' : '' %>">
+        <div class="rank-position rank-<%= index + 1 %>">
+          <% if (index === 0) { %>
+            <i class="fas fa-crown"></i>
+          <% } else if (index === 1) { %>
+            <i class="fas fa-medal"></i>
+          <% } else if (index === 2) { %>
+            <i class="fas fa-award"></i>
+          <% } else { %>
+            <%= index + 1 %>
+          <% } %>
+        </div>
+        
+        <img src="<%= player.avatar %>" alt="avatar" class="player-avatar-large">
+        
+        <div class="player-info-full">
+          <h3><%= player.username %></h3>
+          <div class="player-badges">
+            <span class="badge badge-level">Lv <%= player.level %></span>
+            <span class="badge badge-xp"><%= player.xp %> XP</span>
+          </div>
+          <div class="player-stats-grid">
+            <div class="stat-mini">
+              <i class="fas fa-check-circle"></i>
+              <%= player.publishedPosts %> posts
+            </div>
+            <div class="stat-mini">
+              <i class="fas fa-coins"></i>
+              $<%= player.totalEarnings.toFixed(0) %>
+            </div>
+            <div class="stat-mini">
+              <i class="fas fa-fire"></i>
+              <%= player.streak %> day streak
+            </div>
+          </div>
+        </div>
+      </div>
+    <% }); %>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

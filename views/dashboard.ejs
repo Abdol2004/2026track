@@ -1,0 +1,201 @@
+<%- include('partials/header') %>
+
+<!-- User Stats Card -->
+<div class="stats-card gradient-purple">
+  <div class="user-profile">
+    <img src="<%= user.avatar %>" alt="avatar" class="user-avatar-large">
+    <div class="user-details">
+      <h2><%= user.username %></h2>
+      <div class="badges">
+        <span class="badge badge-level">Level <%= user.level %></span>
+        <span class="badge badge-xp"><%= user.xp %> XP</span>
+      </div>
+    </div>
+  </div>
+  
+  <div class="stats-grid">
+    <div class="stat-item">
+      <i class="fas fa-file-alt"></i>
+      <div>
+        <div class="stat-value"><%= user.totalPosts %></div>
+        <div class="stat-label">Total Posts</div>
+      </div>
+    </div>
+    <div class="stat-item">
+      <i class="fas fa-check-circle"></i>
+      <div>
+        <div class="stat-value"><%= user.publishedPosts %></div>
+        <div class="stat-label">Published</div>
+      </div>
+    </div>
+    <div class="stat-item">
+      <i class="fas fa-fire"></i>
+      <div>
+        <div class="stat-value"><%= user.streak %></div>
+        <div class="stat-label">Day Streak</div>
+      </div>
+    </div>
+    <div class="stat-item">
+      <i class="fas fa-coins"></i>
+      <div>
+        <div class="stat-value">$<%= user.totalEarnings.toFixed(2) %></div>
+        <div class="stat-label">Total Earned</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Earnings Overview -->
+<div class="card">
+  <div class="card-header">
+    <h3><i class="fas fa-chart-line"></i> Earnings Overview</h3>
+  </div>
+  <div class="earnings-grid">
+    <div class="earning-item">
+      <div class="earning-label">Today</div>
+      <div class="earning-value">$<%= stats.todayIncome.toFixed(2) %></div>
+    </div>
+    <div class="earning-item">
+      <div class="earning-label">This Week</div>
+      <div class="earning-value">$<%= stats.weekIncome.toFixed(2) %></div>
+    </div>
+    <div class="earning-item">
+      <div class="earning-label">This Month</div>
+      <div class="earning-value">$<%= stats.monthIncome.toFixed(2) %></div>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="quick-actions">
+  <a href="/content/new" class="action-btn gradient-blue">
+    <i class="fas fa-plus"></i>
+    <span>New Topic</span>
+  </a>
+  <a href="/profit" class="action-btn gradient-green" onclick="openAddIncomeModal(); return false;">
+    <i class="fas fa-dollar-sign"></i>
+    <span>Add Income</span>
+  </a>
+</div>
+
+<!-- Recent Topics -->
+<div class="card">
+  <div class="card-header">
+    <h3><i class="fas fa-newspaper"></i> Recent Topics</h3>
+    <a href="/content" class="btn-text">View All</a>
+  </div>
+  <div class="topics-list">
+    <% if (topics.length > 0) { %>
+      <% topics.forEach(topic => { %>
+        <div class="topic-item">
+          <div class="topic-header">
+            <h4><%= topic.title %></h4>
+            <span class="status-badge status-<%= topic.status %>">
+              <%= topic.status %>
+            </span>
+          </div>
+          <div class="topic-meta">
+            <span><i class="fas fa-hashtag"></i> <%= topic.platform %></span>
+            <span><i class="far fa-clock"></i> <%= new Date(topic.createdAt).toLocaleDateString() %></span>
+          </div>
+        </div>
+      <% }); %>
+    <% } else { %>
+      <div class="empty-state">
+        <i class="fas fa-inbox"></i>
+        <p>No topics yet. Create your first one!</p>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<!-- Active Challenges -->
+<% if (activeChallenges && activeChallenges.length > 0) { %>
+<div class="card">
+  <div class="card-header">
+    <h3><i class="fas fa-fire"></i> Active Challenges</h3>
+    <a href="/dashboard/challenges" class="btn-text">View All</a>
+  </div>
+  <div class="challenges-list">
+    <% activeChallenges.forEach(challenge => { %>
+      <div class="challenge-item">
+        <div class="challenge-icon">🏆</div>
+        <div class="challenge-details">
+          <h4><%= challenge.title %></h4>
+          <p class="challenge-prize"><%= challenge.prize %></p>
+          <div class="challenge-meta">
+            <span><i class="fas fa-users"></i> <%= challenge.participants.length %> joined</span>
+            <span><i class="far fa-calendar"></i> Ends <%= new Date(challenge.endDate).toLocaleDateString() %></span>
+          </div>
+        </div>
+      </div>
+    <% }); %>
+  </div>
+</div>
+<% } %>
+
+<!-- Leaderboard Preview -->
+<div class="card">
+  <div class="card-header">
+    <h3><i class="fas fa-trophy"></i> Top Players</h3>
+    <a href="/dashboard/leaderboard" class="btn-text">Full Leaderboard</a>
+  </div>
+  <div class="leaderboard-preview">
+    <% leaderboard.forEach((player, index) => { %>
+      <div class="leaderboard-item <%= player._id.toString() === user._id.toString() ? 'current-user' : '' %>">
+        <div class="rank rank-<%= index + 1 %>"><%= index + 1 %></div>
+        <img src="<%= player.avatar %>" alt="avatar" class="player-avatar">
+        <div class="player-info">
+          <div class="player-name"><%= player.username %></div>
+          <div class="player-stats">Lv <%= player.level %> • <%= player.xp %> XP</div>
+        </div>
+      </div>
+    <% }); %>
+  </div>
+</div>
+
+<!-- Add Income Modal -->
+<div id="addIncomeModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Add Income</h3>
+      <button onclick="closeAddIncomeModal()" class="modal-close">&times;</button>
+    </div>
+    <form action="/profit" method="POST">
+      <div class="form-group">
+        <label>Amount ($)</label>
+        <input type="number" name="amount" step="0.01" required class="form-input">
+      </div>
+      <div class="form-group">
+        <label>Source</label>
+        <input type="text" name="source" required class="form-input" placeholder="e.g., Sponsorship deal">
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <select name="category" class="form-input">
+          <option value="Sponsorship">Sponsorship</option>
+          <option value="Freelance">Freelance</option>
+          <option value="Token Rewards">Token Rewards</option>
+          <option value="NFT Sale">NFT Sale</option>
+          <option value="DAO Contribution">DAO Contribution</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" name="date" required class="form-input" value="<%= new Date().toISOString().split('T')[0] %>">
+      </div>
+      <div class="form-group">
+        <label>Notes (optional)</label>
+        <textarea name="notes" class="form-input" rows="3"></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Add Income</button>
+    </form>
+  </div>
+</div>
+
+<a href="/logout" class="logout-btn">
+  <i class="fas fa-sign-out-alt"></i> Logout
+</a>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,31 @@
+</main>
+
+  <% if (user) { %>
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <a href="/dashboard" class="nav-item <%= title === 'Dashboard' ? 'active' : '' %>">
+      <i class="fas fa-home"></i>
+      <span>Home</span>
+    </a>
+    <a href="/content" class="nav-item <%= title === 'Content Calendar' ? 'active' : '' %>">
+      <i class="fas fa-calendar-alt"></i>
+      <span>Content</span>
+    </a>
+    <a href="/profit" class="nav-item <%= title === 'Profit Calendar' ? 'active' : '' %>">
+      <i class="fas fa-dollar-sign"></i>
+      <span>Profit</span>
+    </a>
+    <a href="/dashboard/leaderboard" class="nav-item <%= title === 'Leaderboard' ? 'active' : '' %>">
+      <i class="fas fa-trophy"></i>
+      <span>Ranks</span>
+    </a>
+    <a href="/dashboard/challenges" class="nav-item <%= title === 'Challenges' ? 'active' : '' %>">
+      <i class="fas fa-fire"></i>
+      <span>Challenges</span>
+    </a>
+  </nav>
+  <% } %>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>

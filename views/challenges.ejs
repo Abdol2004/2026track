@@ -1,0 +1,135 @@
+<%- include('partials/header') %>
+
+<div class="page-header">
+  <h2><i class="fas fa-fire"></i> Challenges</h2>
+</div>
+
+<!-- Active Challenges -->
+<% 
+const activeChallenges = challenges.filter(c => c.status === 'active');
+const upcomingChallenges = challenges.filter(c => c.status === 'upcoming');
+const endedChallenges = challenges.filter(c => c.status === 'ended');
+%>
+
+<% if (activeChallenges.length > 0) { %>
+<div class="card">
+  <div class="card-header">
+    <h3>🔥 Active Now</h3>
+  </div>
+  <div class="challenges-list">
+    <% activeChallenges.forEach(challenge => { 
+      const isJoined = challenge.participants.some(p => p.toString() === userId.toString());
+    %>
+      <div class="challenge-card active">
+        <div class="challenge-status-badge">ACTIVE</div>
+        <div class="challenge-emoji">🏆</div>
+        <h3><%= challenge.title %></h3>
+        <p class="challenge-description"><%= challenge.description %></p>
+        
+        <div class="challenge-prize-box">
+          <i class="fas fa-gift"></i>
+          <span><%= challenge.prize %></span>
+        </div>
+        
+        <div class="challenge-info-grid">
+          <div class="challenge-info-item">
+            <i class="fas fa-users"></i>
+            <span><%= challenge.participants.length %> joined</span>
+          </div>
+          <div class="challenge-info-item">
+            <i class="far fa-calendar"></i>
+            <span>Ends <%= new Date(challenge.endDate).toLocaleDateString() %></span>
+          </div>
+        </div>
+        
+        <% if (challenge.rules) { %>
+          <div class="challenge-rules">
+            <strong>Rules:</strong> <%= challenge.rules %>
+          </div>
+        <% } %>
+        
+        <% if (!isJoined) { %>
+          <form action="/dashboard/challenges/<%= challenge._id %>/join" method="POST">
+            <button type="submit" class="btn btn-primary btn-block">
+              <i class="fas fa-bolt"></i> Join Challenge (+10 XP)
+            </button>
+          </form>
+        <% } else { %>
+          <div class="challenge-joined">
+            <i class="fas fa-check-circle"></i> You're participating!
+          </div>
+        <% } %>
+      </div>
+    <% }); %>
+  </div>
+</div>
+<% } %>
+
+<% if (upcomingChallenges.length > 0) { %>
+<div class="card">
+  <div class="card-header">
+    <h3>📅 Coming Soon</h3>
+  </div>
+  <div class="challenges-list">
+    <% upcomingChallenges.forEach(challenge => { %>
+      <div class="challenge-card upcoming">
+        <div class="challenge-status-badge upcoming">UPCOMING</div>
+        <div class="challenge-emoji">⏳</div>
+        <h3><%= challenge.title %></h3>
+        <p class="challenge-description"><%= challenge.description %></p>
+        
+        <div class="challenge-prize-box">
+          <i class="fas fa-gift"></i>
+          <span><%= challenge.prize %></span>
+        </div>
+        
+        <div class="challenge-info-grid">
+          <div class="challenge-info-item">
+            <i class="far fa-calendar"></i>
+            <span>Starts <%= new Date(challenge.startDate).toLocaleDateString() %></span>
+          </div>
+        </div>
+      </div>
+    <% }); %>
+  </div>
+</div>
+<% } %>
+
+<% if (endedChallenges.length > 0) { %>
+<div class="card">
+  <div class="card-header">
+    <h3>✅ Past Challenges</h3>
+  </div>
+  <div class="challenges-list">
+    <% endedChallenges.forEach(challenge => { %>
+      <div class="challenge-card ended">
+        <div class="challenge-status-badge ended">ENDED</div>
+        <div class="challenge-emoji">🎖️</div>
+        <h3><%= challenge.title %></h3>
+        <p class="challenge-description"><%= challenge.description %></p>
+        
+        <div class="challenge-info-grid">
+          <div class="challenge-info-item">
+            <i class="fas fa-users"></i>
+            <span><%= challenge.participants.length %> participated</span>
+          </div>
+          <div class="challenge-info-item">
+            <i class="far fa-calendar"></i>
+            <span>Ended <%= new Date(challenge.endDate).toLocaleDateString() %></span>
+          </div>
+        </div>
+      </div>
+    <% }); %>
+  </div>
+</div>
+<% } %>
+
+<% if (challenges.length === 0) { %>
+<div class="empty-state">
+  <i class="fas fa-fire"></i>
+  <h3>No challenges yet</h3>
+  <p>Check back soon for exciting content challenges!</p>
+</div>
+<% } %>
+
+<%- include('partials/footer') %>

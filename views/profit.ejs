@@ -1,0 +1,202 @@
+<%- include('partials/header') %>
+
+<div class="page-header">
+  <h2><i class="fas fa-dollar-sign"></i> Profit Calendar</h2>
+  <button onclick="openAddIncomeModal()" class="btn btn-primary">
+    <i class="fas fa-plus"></i> Add
+  </button>
+</div>
+
+<!-- Monthly Summary -->
+<div class="stats-card gradient-green">
+  <div class="summary-item">
+    <div class="summary-label">This Month</div>
+    <div class="summary-value">$<%= totalMonth.toFixed(2) %></div>
+  </div>
+</div>
+
+<!-- Calendar Navigation -->
+<div class="calendar-nav">
+  <a href="/profit?month=<%= currentMonth === 0 ? 11 : currentMonth - 1 %>&year=<%= currentMonth === 0 ? currentYear - 1 : currentYear %>" class="btn-icon">
+    <i class="fas fa-chevron-left"></i>
+  </a>
+  <h3>
+    <%= new Date(currentYear, currentMonth).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) %>
+  </h3>
+  <a href="/profit?month=<%= currentMonth === 11 ? 0 : currentMonth + 1 %>&year=<%= currentMonth === 11 ? currentYear + 1 : currentYear %>" class="btn-icon">
+    <i class="fas fa-chevron-right"></i>
+  </a>
+</div>
+
+<!-- Calendar Grid -->
+<div class="calendar-grid">
+  <div class="calendar-header">Sun</div>
+  <div class="calendar-header">Mon</div>
+  <div class="calendar-header">Tue</div>
+  <div class="calendar-header">Wed</div>
+  <div class="calendar-header">Thu</div>
+  <div class="calendar-header">Fri</div>
+  <div class="calendar-header">Sat</div>
+  
+  <%
+    const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+    const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+    
+    // Empty cells before first day
+    for (let i = 0; i < firstDay; i++) {
+  %>
+    <div class="calendar-day empty"></div>
+  <% } %>
+  
+  <% for (let day = 1; day <= daysInMonth; day++) { 
+    const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    const dayIncome = incomeByDate[dateStr];
+    const amount = dayIncome ? dayIncome.total : 0;
+    const hasIncome = amount > 0;
+  %>
+    <div class="calendar-day <%= hasIncome ? 'has-income' : '' %>" 
+         onclick="<%= hasIncome ? `showDayDetails('${dateStr}')` : '' %>">
+      <div class="day-number"><%= day %></div>
+      <% if (hasIncome) { %>
+        <div class="day-amount">$<%= amount.toFixed(0) %></div>
+      <% } %>
+    </div>
+  <% } %>
+</div>
+
+<!-- Income List -->
+<div class="card">
+  <div class="card-header">
+    <h3><i class="fas fa-list"></i> Recent Income</h3>
+  </div>
+  <div class="income-list">
+    <% if (incomes.length > 0) { %>
+      <% incomes.forEach(income => { %>
+        <div class="income-item">
+          <div class="income-icon category-<%= income.category.toLowerCase().replace(' ', '-') %>">
+            <i class="fas fa-coins"></i>
+          </div>
+          <div class="income-details">
+            <h4><%= income.source %></h4>
+            <div class="income-meta">
+              <span class="income-category"><%= income.category %></span>
+              <span><%= new Date(income.date).toLocaleDateString() %></span>
+            </div>
+            <% if (income.notes) { %>
+              <p class="income-notes"><%= income.notes %></p>
+            <% } %>
+          </div>
+          <div class="income-amount">
+            $<%= income.amount.toFixed(2) %>
+          </div>
+          <form action="/profit/<%= income._id %>?_method=DELETE" method="POST" style="display: inline;">
+            <button type="submit" class="btn-icon-danger" onclick="return confirm('Delete this income?')">
+              <i class="fas fa-trash"></i>
+            </button>
+          </form>
+        </div>
+      <% }); %>
+    <% } else { %>
+      <div class="empty-state">
+        <i class="fas fa-inbox"></i>
+        <p>No income recorded yet</p>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<!-- Add Income Modal -->
+<div id="addIncomeModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Add Income</h3>
+      <button onclick="closeAddIncomeModal()" class="modal-close">&times;</button>
+    </div>
+    <form action="/profit" method="POST">
+      <div class="form-group">
+        <label>Amount ($) *</label>
+        <input type="number" name="amount" step="0.01" required class="form-input" placeholder="0.00">
+      </div>
+      <div class="form-group">
+        <label>Source *</label>
+        <input type="text" name="source" required class="form-input" placeholder="e.g., Sponsorship deal">
+      </div>
+      <div class="form-group">
+        <label>Category *</label>
+        <select name="category" class="form-input" required>
+          <option value="Sponsorship">Sponsorship</option>
+          <option value="Freelance">Freelance</option>
+          <option value="Token Rewards">Token Rewards</option>
+          <option value="NFT Sale">NFT Sale</option>
+          <option value="DAO Contribution">DAO Contribution</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Date *</label>
+        <input type="date" name="date" required class="form-input" value="<%= new Date().toISOString().split('T')[0] %>">
+      </div>
+      <div class="form-group">
+        <label>Notes (optional)</label>
+        <textarea name="notes" class="form-input" rows="3" placeholder="Any additional details..."></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">
+        <i class="fas fa-plus"></i> Add Income
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- Day Details Modal -->
+<div id="dayDetailsModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 id="dayDetailsTitle">Income Details</h3>
+      <button onclick="closeDayDetails()" class="modal-close">&times;</button>
+    </div>
+    <div id="dayDetailsContent"></div>
+  </div>
+</div>
+
+<script>
+const incomeByDate = <%- JSON.stringify(incomeByDate) %>;
+
+function showDayDetails(dateStr) {
+  const data = incomeByDate[dateStr];
+  if (!data) return;
+  
+  const date = new Date(dateStr);
+  document.getElementById('dayDetailsTitle').textContent = date.toLocaleDateString('en-US', { 
+    month: 'long', 
+    day: 'numeric', 
+    year: 'numeric' 
+  });
+  
+  let html = `
+    <div class="day-total">Total: $${data.total.toFixed(2)}</div>
+    <div class="income-list">
+  `;
+  
+  data.entries.forEach(income => {
+    html += `
+      <div class="income-item-small">
+        <div>
+          <strong>${income.source}</strong>
+          <div class="income-category">${income.category}</div>
+        </div>
+        <div class="income-amount">$${income.amount.toFixed(2)}</div>
+      </div>
+    `;
+  });
+  
+  html += '</div>';
+  document.getElementById('dayDetailsContent').innerHTML = html;
+  document.getElementById('dayDetailsModal').style.display = 'flex';
+}
+
+function closeDayDetails() {
+  document.getElementById('dayDetailsModal').style.display = 'none';
+}
+</script>
+
+<%- include('partials/footer') %>

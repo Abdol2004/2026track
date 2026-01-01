@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title><%= title %> | Web3 Tracker</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <% if (user) { %>
+  <!-- Top Navigation Bar -->
+  <nav class="top-nav">
+    <div class="nav-container">
+      <div class="nav-left">
+        <h1 class="app-logo">⚡ Web3Tracker</h1>
+      </div>
+      <div class="nav-right">
+        <div class="user-info">
+          <img src="<%= user.avatar %>" alt="avatar" class="user-avatar-small">
+          <span class="user-level">Lv <%= user.level %></span>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- XP Progress Bar -->
+  <div class="xp-bar-container">
+    <div class="xp-info">
+      <span><%= user.xp %> XP</span>
+      <span>Next: <%= ((user.level) * 100) %> XP</span>
+    </div>
+    <div class="xp-bar">
+      <div class="xp-progress" style="width: <%= (user.xp % 100) %>%"></div>
+    </div>
+  </div>
+  <% } %>
+
+  <!-- Flash Messages -->
+  <% if (success && success.length > 0) { %>
+    <div class="flash-message success">
+      <i class="fas fa-check-circle"></i> <%= success %>
+    </div>
+  <% } %>
+  <% if (error && error.length > 0) { %>
+    <div class="flash-message error">
+      <i class="fas fa-exclamation-circle"></i> <%= error %>
+    </div>
+  <% } %>
+
+  <!-- Main Content -->
+  <main class="main-content">
